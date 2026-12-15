@@ -75,6 +75,6 @@ with cd('./tempplot'):    # automatically reverts back to cwd after being finish
     os.system("""   tr -d '\r' < pm3d_wf_wp_res.dat | awk '{print > sprintf("%s%04d%s", "FILE", ++CNT, ".txt")}' RS=''   """)
     os.system(r""" for file in *.txt; do awk -i inplace 'FNR==1{printf "\"%.3f fs\"\n", $2*1e15}1' $file; done""")
     os.system("gnuplot -c gnufile.gp {} {} {}".format(maxim, *args.R_lims))
-    os.system("ffmpeg -loglevel warning -f image2 -framerate {0} -i FILE%04d.txt.png -vf 'fps={0},setpts=N/({0}*TB)' -r {0} -loop 0 -q:v 1 -codec gif -report ../movie_wp.gif".format(args.rate))
+    os.system("ffmpeg -y -loglevel warning -framerate {} -i 'FILE%04d.txt.png' -filter_complex '[0:v]split[a][b];[a]palettegen=max_colors=256:stats_mode=full[p];[b][p]paletteuse=dither=bayer:bayer_scale=5:diff_mode=rectangle' -loop 0 ../movie_wp.gif".format(args.rate))
 
 shutil.rmtree("tempplot")

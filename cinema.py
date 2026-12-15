@@ -2,7 +2,7 @@
 ##########################################################################
 #                          Create ELDEST movie                           #
 ##########################################################################
-# written by: Alexander Riegel, May 2023 / updated July 2026             #
+# written by: Alexander Riegel, May 2023 / updated 2026                  #
 ##########################################################################
 
 import argparse
@@ -73,6 +73,6 @@ with cd('./tempplot'):    # automatically reverts back to cwd after being finish
     # 3) ffmpeg converts png images into gif movie
     os.system("""   tr -d '\r' < movie.dat | awk '{print > sprintf("%s%04d%s", "FILE", ++CNT, ".txt")}' RS=''   """)
     os.system("gnuplot -c gnufile.gp {} {} {}".format(maxim, *args.E_lims))
-    os.system("ffmpeg -loglevel warning -f image2 -framerate {0} -i FILE%04d.txt.png -vf 'fps={0},setpts=N/({0}*TB)' -r {0} -loop 0 -q:v 1 -codec gif -report ../movie.gif".format(args.rate))
+    os.system("ffmpeg -y -loglevel warning -framerate {} -i 'FILE%04d.txt.png' -filter_complex '[0:v]split[a][b];[a]palettegen=max_colors=256:stats_mode=full[p];[b][p]paletteuse=dither=bayer:bayer_scale=5:diff_mode=rectangle' -loop 0 ../movie.gif".format(args.rate))
 
 shutil.rmtree("tempplot")
